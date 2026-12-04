@@ -18,11 +18,11 @@
 
 | perm | name | what | stack |
 | :--- | :--- | :--- | :--- |
-| `drwxr-x` | [**task-tracker**](https://github.com/ArtemixArt228/task-tracker) | zero → production on Railway | TypeScript · better-t-stack |
-| `drwxr-x` | [**Holy-Coffee-bot**](https://github.com/ArtemixArt228/Holy-Coffee-bot) | Telegram bot for playroom reservations | Python |
-| `drwxr-x` | [**holy-coffee-admin**](https://github.com/ArtemixArt228/holy-coffee-admin) | admin panel for the coffee shop crew | TypeScript · React |
-| `drwxr-x` | [**Aora**](https://github.com/ArtemixArt228/Aora) | full-stack mobile app | React Native |
-| `drwxr-x` | [**ReState**](https://github.com/ArtemixArt228/ReState) | state management experiments | TypeScript |
+| `drwxr-x` | [**task-tracker**](https://github.com/ArtemixArt228/task-tracker) · [live ↗](https://web-production-3ee61c.up.railway.app/) | empty repo → production on Railway, health checks & migrations | Turborepo · Hono on Bun · oRPC · Drizzle · Postgres |
+| `drwxr-x` | [**marmur-agency**](https://github.com/ArtemixArt228/marmur-agency) · [live ↗](https://marmur-agency-web.vercel.app) | storefront & ordering for the Marmúr flower shop, catalog synced from KeyCRM | Nuxt · oRPC · Drizzle · Tailwind |
+| `drwxr-x` | [**artemix**](https://github.com/ArtemixArt228/artemix) · [live ↗](https://artemix-one.vercel.app) | my portfolio site | TanStack Start · TypeScript |
+| `drwxr-x` | [**cgs-landing**](https://github.com/ArtemixArt228/cgs-landing) + [**api**](https://github.com/ArtemixArt228/cgs-landing-api) | company landing page with its own backend | Next.js · Node.js · Docker |
+| `drwxr-x` | [**Holy-Coffee-bot**](https://github.com/ArtemixArt228/Holy-Coffee-bot) + [**admin**](https://github.com/ArtemixArt228/holy-coffee-admin) | Telegram bot for playroom bookings + admin panel for the crew | Python · Next.js |
 
 ## `$ git log --oneline --graph`
 
