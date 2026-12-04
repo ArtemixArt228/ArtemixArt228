@@ -6,9 +6,9 @@
 
 ```json
 {
-  "backend":  ["Node.js", "NestJS", "Express", "GraphQL", "WebSockets"],
-  "frontend": ["React", "Next.js", "TypeScript", "Tailwind", "React Native"],
-  "data":     ["PostgreSQL", "MongoDB", "Redis", "Prisma"],
+  "backend":  ["Node.js", "Bun", "Hono", "oRPC", "NestJS", "Better-Auth"],
+  "frontend": ["React", "TanStack Start", "Next.js", "Nuxt", "Tailwind", "shadcn/ui"],
+  "data":     ["PostgreSQL", "Drizzle", "Redis", "MongoDB"],
   "ops":      ["Docker", "AWS", "Railway", "RabbitMQ", "CI/CD"],
   "fuel":     "coffee ☕"
 }
@@ -18,6 +18,8 @@
 
 | perm | name | what | stack |
 | :--- | :--- | :--- | :--- |
+| `drwx---` | [**menntō**](https://mennto.com) · `now` | education platform for adult continuing-education centres, built in Iceland | Hono · oRPC · Better-Auth · Drizzle · Postgres · TanStack Router · PWA |
+| `drwx---` | **Nord Garage** · `building` | car rental platform | TanStack Start · Hono · oRPC · Turborepo |
 | `drwxr-x` | [**task-tracker**](https://github.com/ArtemixArt228/task-tracker) · [live ↗](https://web-production-3ee61c.up.railway.app/) | empty repo → production on Railway, health checks & migrations | Turborepo · Hono on Bun · oRPC · Drizzle · Postgres |
 | `drwxr-x` | [**marmur-agency**](https://github.com/ArtemixArt228/marmur-agency) · [live ↗](https://marmur-agency-web.vercel.app) | storefront & ordering for the Marmúr flower shop, catalog synced from KeyCRM | Nuxt · oRPC · Drizzle · Tailwind |
 | `drwxr-x` | [**artemix**](https://github.com/ArtemixArt228/artemix) · [live ↗](https://artemix-one.vercel.app) | my portfolio site | TanStack Start · TypeScript |
@@ -27,7 +29,7 @@
 ## `$ git log --oneline --graph`
 
 ```text
-* 2026  shipping at Hoverla Soft, moved Kyiv → Reykjavík
+* 2026  building menntō & Nord Garage, moved Kyiv → Reykjavík
 * 2024  Holy Coffee: bot + admin panel in production
 * 2023  went full-stack: NestJS, Postgres, Docker
 * 2022  first commit: jQuery & a lot of curiosity

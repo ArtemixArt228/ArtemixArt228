@@ -18,7 +18,7 @@
   <text x="22" y="94" opacity="0">Artem Kovalitskyi — full-stack engineer. Node.js on the back, React on the front.<set attributeName="opacity" to="1" begin="1s" fill="freeze"/></text>
 
   <text x="22" y="128" opacity="0" clip-path="url(#c2)"><tspan class="u">artemix@reykjavik</tspan>:<tspan class="p">~</tspan>$ cat now.txt<set attributeName="opacity" to="1" begin="1.3s" fill="freeze"/></text>
-  <text x="22" y="154" opacity="0">→ building at <tspan class="o">Hoverla Soft</tspan> · shipping <tspan class="v">task-tracker</tspan> to Railway<set attributeName="opacity" to="1" begin="2.4s" fill="freeze"/></text>
+  <text x="22" y="154" opacity="0">→ building <tspan class="v">menntō</tspan> — one platform for adult education centres<set attributeName="opacity" to="1" begin="2.4s" fill="freeze"/></text>
 
   <text x="22" y="188" opacity="0" clip-path="url(#c3)"><tspan class="u">artemix@reykjavik</tspan>:<tspan class="p">~</tspan>$ ping --hire artemix<set attributeName="opacity" to="1" begin="2.7s" fill="freeze"/></text>
   <text x="22" y="214" opacity="0"><tspan class="u">64 bytes</tspan> from Kyiv → Reykjavík: open to collabs, time=<tspan class="u">fast</tspan><set attributeName="opacity" to="1" begin="4.1s" fill="freeze"/></text>
