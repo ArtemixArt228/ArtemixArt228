@@ -34,4 +34,10 @@
 
 [`portfolio`](https://artemix-one.vercel.app) &nbsp;·&nbsp; [`linkedin`](https://www.linkedin.com/in/artemix-kovart) &nbsp;·&nbsp; [`x.com/artemix23`](https://x.com/artemix23) &nbsp;·&nbsp; [`email`](mailto:artemix.portfolio@gmail.com)
 
+## `$ gh stats`
+
+<p align="center">
+  <img src="./assets/stats.svg" alt="GitHub stats: contributions, streak, heatmap and top languages, redrawn daily" width="100%" />
+</p>
+
 <sub><code>$ exit 0</code></sub>
