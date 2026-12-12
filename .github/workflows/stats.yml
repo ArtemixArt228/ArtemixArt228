@@ -28,6 +28,7 @@ jobs:
       - run: node .github/scripts/stats.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          HAS_PAT: ${{ secrets.STATS_TOKEN != '' }}
       - name: Commit if changed
         run: |
           git add assets/stats.svg

@@ -40,6 +40,37 @@ async function load() {
   return body.data.user;
 }
 
+async function calendar() {
+  const html = process.env.CAL_FIXTURE
+    ? await readFile(process.env.CAL_FIXTURE, "utf8")
+    : await (await fetch(`https://github.com/users/${login}/contributions`, { headers: { "User-Agent": "profile-stats" } })).text();
+  const counts = new Map();
+  for (const m of html.matchAll(/<tool-tip[^>]*\bfor="([^"]+)"[^>]*>([^<]*)<\/tool-tip>/g)) {
+    const c = /^\s*(\d[\d,]*) contribution/.exec(m[2]);
+    counts.set(m[1], c ? Number(c[1].replace(/,/g, "")) : 0);
+  }
+  const days = [];
+  for (const m of html.matchAll(/<td\b[^>]*ContributionCalendar-day[^>]*>/g)) {
+    const tag = m[0];
+    const date = /data-date="([\d-]+)"/.exec(tag)?.[1];
+    if (!date) continue;
+    const id = /\bid="([^"]+)"/.exec(tag)?.[1];
+    const level = Number(/data-level="(\d)"/.exec(tag)?.[1] ?? 0);
+    days.push({ date, level, contributionCount: counts.get(id) ?? 0 });
+  }
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  if (days.length < 300) throw new Error(`calendar parse failed: ${days.length} days`);
+  const weeks = [];
+  for (const d of days) {
+    if (!weeks.length || new Date(d.date).getUTCDay() === 0) weeks.push({ contributionDays: [] });
+    weeks.at(-1).contributionDays.push(d);
+  }
+  const t = /([\d,]+)\s+contributions?\s+in the last year/.exec(html);
+  const total = t ? Number(t[1].replace(/,/g, "")) : days.reduce((s, d) => s + d.contributionCount, 0);
+  console.log(`calendar: ${days.length} days, ${total} contributions`);
+  return { total, weeks, days };
+}
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const n = (v) => v.toLocaleString("en-US");
 
@@ -74,13 +105,19 @@ function languages(repos) {
   return top;
 }
 
+const levelFill = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
 const levels = { NONE: "#161b22", FIRST_QUARTILE: "#0e4429", SECOND_QUARTILE: "#006d32", THIRD_QUARTILE: "#26a641", FOURTH_QUARTILE: "#39d353" };
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function render(u) {
+function render(u, cal) {
   const c = u.contributionsCollection;
-  const weeks = c.contributionCalendar.weeks;
-  const days = weeks.flatMap((w) => w.contributionDays);
+  const { weeks, days, total } = cal;
+  const full = process.env.HAS_PAT === "true";
+  const active = days.filter((d) => d.contributionCount > 0);
+  const busiest = days.reduce((b, d) => (d.contributionCount > b.contributionCount ? d : b), days[0]);
+  const month = days.at(-1).date.slice(0, 7);
+  const thisMonth = days.filter((d) => d.date.startsWith(month)).reduce((s, d) => s + d.contributionCount, 0);
+  const fmtDay = (iso) => `${months[new Date(iso).getUTCMonth()]} ${new Date(iso).getUTCDate()}`;
   const { current, best } = streaks(days);
   const stars = u.repositories.nodes.reduce((s, r) => s + r.stargazerCount, 0);
   const langs = languages(u.repositories.nodes);
@@ -106,7 +143,7 @@ function render(u) {
     const rects = w.contributionDays
       .map((d) => {
         const row = new Date(d.date).getUTCDay();
-        return `<rect x="${gx + wi * cell}" y="${gy + row * cell}" width="12" height="12" rx="2" fill="${levels[d.contributionLevel] ?? levels.NONE}"/>`;
+        return `<rect x="${gx + wi * cell}" y="${gy + row * cell}" width="12" height="12" rx="2" fill="${levelFill[d.level] ?? levelFill[0]}"/>`;
       })
       .join("");
     grid += `<g opacity="0">${show((2.4 + wi * 0.025).toFixed(3))}${rects}</g>`;
@@ -135,7 +172,7 @@ function render(u) {
   }
 
   const height = 528;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="860" height="${height}" viewBox="0 0 860 ${height}" role="img" aria-label="GitHub stats for ${esc(login)}: ${n(c.contributionCalendar.totalContributions)} contributions in the last year, ${stars} stars">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="860" height="${height}" viewBox="0 0 860 ${height}" role="img" aria-label="GitHub stats for ${esc(login)}: ${n(total)} contributions in the last year, ${stars} stars">
   <style>
     text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #c9d1d9; white-space: pre; }
     .u { fill: #7ee787; } .p { fill: #79c0ff; } .o { fill: #ffa657; } .v { fill: #d2a8ff; } .m { fill: #8b949e; } .t { font-size: 12px; fill: #8b949e; }
@@ -154,9 +191,9 @@ function render(u) {
   <text x="838" y="22" class="t" text-anchor="end">updated ${updated}</text>
 
   <text x="22" y="68" clip-path="url(#s1)">${prompt(`gh stats --user ${esc(login.toLowerCase())}`)}</text>
-  ${row(98, "contributions", `<tspan class="u">${n(c.contributionCalendar.totalContributions)}</tspan> <tspan class="m">last 12 months</tspan>`, "commits", `<tspan class="o">${n(c.totalCommitContributions + c.restrictedContributionsCount)}</tspan>`, 0.9)}
-  ${row(122, "pull requests", `<tspan class="o">${n(c.totalPullRequestContributions)}</tspan>`, "reviews", `<tspan class="o">${n(c.totalPullRequestReviewContributions)}</tspan>`, 1.05)}
-  ${row(146, "streak", `<tspan class="u">${current}d</tspan> <tspan class="m">now ·</tspan> <tspan class="v">${best}d</tspan> <tspan class="m">best</tspan>`, "issues", `<tspan class="o">${n(c.totalIssueContributions)}</tspan>`, 1.2)}
+  ${row(98, "contributions", `<tspan class="u">${n(total)}</tspan> <tspan class="m">last 12 months</tspan>`, full ? "commits" : "this month", `<tspan class="o">${n(full ? c.totalCommitContributions + c.restrictedContributionsCount : thisMonth)}</tspan>`, 0.9)}
+  ${row(122, full ? "pull requests" : "active days", `<tspan class="o">${n(full ? c.totalPullRequestContributions : active.length)}</tspan>${full ? "" : ` <tspan class="m">of ${days.length}</tspan>`}`, full ? "reviews" : "busiest day", full ? `<tspan class="o">${n(c.totalPullRequestReviewContributions)}</tspan>` : `<tspan class="o">${n(busiest.contributionCount)}</tspan> <tspan class="m">on ${fmtDay(busiest.date)}</tspan>`, 1.05)}
+  ${row(146, "streak", `<tspan class="u">${current}d</tspan> <tspan class="m">now ·</tspan> <tspan class="v">${best}d</tspan> <tspan class="m">best</tspan>`, full ? "issues" : "daily avg", `<tspan class="o">${full ? n(c.totalIssueContributions) : (total / Math.max(active.length, 1)).toFixed(1)}</tspan>${full ? "" : ` <tspan class="m">per active day</tspan>`}`, 1.2)}
   ${row(170, "repos", `<tspan class="p">${n(u.repositories.totalCount)}</tspan> <tspan class="m">·</tspan> <tspan class="o">★ ${n(stars)}</tspan>`, "on github", `<tspan class="v">since ${since}</tspan> <tspan class="m">·</tspan> ${n(u.followers.totalCount)} followers`, 1.35)}
 
   <g opacity="0">${show(1.6)}<text x="22" y="206" clip-path="url(#s2)">${prompt("gh heatmap --weeks 53")}</text></g>
@@ -174,5 +211,5 @@ function render(u) {
 `;
 }
 
-await writeFile(out, render(await load()));
+await writeFile(out, render(await load(), await calendar()));
 console.log(`wrote ${out}`);
