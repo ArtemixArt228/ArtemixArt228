@@ -14,7 +14,7 @@
 }
 ```
 
-## `$ ls -la ~/projects`
+## `$ ls ~/projects`
 
 | name | what | stack |
 | :--- | :--- | :--- |
