@@ -6,10 +6,10 @@
 
 ```json
 {
-  "backend":  ["Node.js", "Bun", "Hono", "oRPC", "NestJS", "Better-Auth"],
-  "frontend": ["React", "TanStack Start", "Next.js", "Nuxt", "Tailwind", "shadcn/ui"],
+  "backend":  ["Node.js", "Bun", "Fastify", "Hono", "oRPC", "NestJS", "Better-Auth"],
+  "frontend": ["React", "React Native", "Expo", "TanStack Start", "Next.js", "Nuxt", "Tailwind", "shadcn/ui"],
   "data":     ["PostgreSQL", "Drizzle", "Redis", "MongoDB"],
-  "ops":      ["Docker", "AWS", "Railway", "RabbitMQ", "CI/CD"],
+  "ops":      ["Docker", "AWS", "Railway", "RabbitMQ", "pg-boss", "CI/CD"],
   "fuel":     "coffee ☕"
 }
 ```
