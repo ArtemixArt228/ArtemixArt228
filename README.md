@@ -18,7 +18,7 @@
 
 | perm | name | what | stack |
 | :--- | :--- | :--- | :--- |
-| `drwx---` | [**menntō**](https://mennto.com) · `now` | education platform for adult continuing-education centres, built in Iceland | Hono · oRPC · Better-Auth · Drizzle · Postgres · TanStack Router · PWA |
+| `drwx---` | [**menntō**](https://mennto.com) · `now` | education platform for adult continuing-education centres, built in Iceland | Fastify · Drizzle · PostgreSQL 18 · pg-boss · Zod · React 19 + Vite · Expo · Tailwind v4 · Turborepo |
 | `drwx---` | [**Nord Garage**](https://www.nordgarage.is/) · `live` | car rental in Iceland: 4x4s & family cars from Selfoss and Reykjavík, online booking | TanStack Start · Hono · oRPC · Turborepo |
 
 ## `$ git log --oneline --graph`
