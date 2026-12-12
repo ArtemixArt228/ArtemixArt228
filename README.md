@@ -37,7 +37,7 @@
 ## `$ gh stats`
 
 <p align="center">
-  <img src="./assets/stats.svg" alt="GitHub stats: contributions, streak, heatmap and top languages, redrawn daily" width="100%" />
+  <img src="./assets/stats.svg" alt="GitHub stats: contributions, streak and top languages, redrawn daily" width="100%" />
 </p>
 
 <sub><code>$ exit 0</code></sub>

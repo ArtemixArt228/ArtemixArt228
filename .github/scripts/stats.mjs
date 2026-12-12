@@ -20,10 +20,6 @@ const query = `query($login: String!) {
       totalPullRequestContributions
       totalPullRequestReviewContributions
       totalIssueContributions
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { date contributionCount contributionLevel } }
-      }
     }
   }
 }`;
@@ -55,20 +51,14 @@ async function calendar() {
     const date = /data-date="([\d-]+)"/.exec(tag)?.[1];
     if (!date) continue;
     const id = /\bid="([^"]+)"/.exec(tag)?.[1];
-    const level = Number(/data-level="(\d)"/.exec(tag)?.[1] ?? 0);
-    days.push({ date, level, contributionCount: counts.get(id) ?? 0 });
+    days.push({ date, contributionCount: counts.get(id) ?? 0 });
   }
   days.sort((a, b) => a.date.localeCompare(b.date));
   if (days.length < 300) throw new Error(`calendar parse failed: ${days.length} days`);
-  const weeks = [];
-  for (const d of days) {
-    if (!weeks.length || new Date(d.date).getUTCDay() === 0) weeks.push({ contributionDays: [] });
-    weeks.at(-1).contributionDays.push(d);
-  }
   const t = /([\d,]+)\s+contributions?\s+in the last year/.exec(html);
   const total = t ? Number(t[1].replace(/,/g, "")) : days.reduce((s, d) => s + d.contributionCount, 0);
   console.log(`calendar: ${days.length} days, ${total} contributions`);
-  return { total, weeks, days };
+  return { total, days };
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -105,13 +95,11 @@ function languages(repos) {
   return top;
 }
 
-const levelFill = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
-const levels = { NONE: "#161b22", FIRST_QUARTILE: "#0e4429", SECOND_QUARTILE: "#006d32", THIRD_QUARTILE: "#26a641", FOURTH_QUARTILE: "#39d353" };
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function render(u, cal) {
   const c = u.contributionsCollection;
-  const { weeks, days, total } = cal;
+  const { days, total } = cal;
   const full = process.env.HAS_PAT === "true";
   const active = days.filter((d) => d.contributionCount > 0);
   const busiest = days.reduce((b, d) => (d.contributionCount > b.contributionCount ? d : b), days[0]);
@@ -128,33 +116,7 @@ function render(u, cal) {
   const row = (y, k1, v1, k2, v2, t) =>
     `<g opacity="0">${show(t)}<text x="22" y="${y}"><tspan class="m">${k1.padEnd(14)}</tspan>${v1}</text><text x="460" y="${y}"><tspan class="m">${k2.padEnd(12)}</tspan>${v2}</text></g>`;
 
-  const cell = 15.4;
-  const gx = 22;
-  const gy = 236;
-  let grid = "";
-  let labels = "";
-  let lastMonth = -1;
-  weeks.forEach((w, wi) => {
-    const m = new Date(w.contributionDays[0].date).getUTCMonth();
-    if (m !== lastMonth && wi < weeks.length - 2) {
-      labels += `<text x="${gx + wi * cell}" y="${gy - 8}" class="t">${months[m]}</text>`;
-      lastMonth = m;
-    }
-    const rects = w.contributionDays
-      .map((d) => {
-        const row = new Date(d.date).getUTCDay();
-        return `<rect x="${gx + wi * cell}" y="${gy + row * cell}" width="12" height="12" rx="2" fill="${levelFill[d.level] ?? levelFill[0]}"/>`;
-      })
-      .join("");
-    grid += `<g opacity="0">${show((2.4 + wi * 0.025).toFixed(3))}${rects}</g>`;
-  });
-  const legendX = gx + weeks.length * cell - 3 - 5 * cell - 70;
-  const legend =
-    `<text x="${legendX}" y="${gy + 7 * cell + 16}" class="t">less</text>` +
-    Object.values(levels).map((f, i) => `<rect x="${legendX + 36 + i * cell}" y="${gy + 7 * cell + 7}" width="10" height="10" rx="2" fill="${f}"/>`).join("") +
-    `<text x="${legendX + 36 + 5 * cell + 4}" y="${gy + 7 * cell + 16}" class="t">more</text>`;
-
-  const barY = 426;
+  const barY = 226;
   const barW = 816;
   let bx = 22;
   let bar = "";
@@ -171,7 +133,7 @@ function render(u, cal) {
     lx += 16 + label.length * 8.4 + 22;
   }
 
-  const height = 528;
+  const height = 328;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="860" height="${height}" viewBox="0 0 860 ${height}" role="img" aria-label="GitHub stats for ${esc(login)}: ${n(total)} contributions in the last year, ${stars} stars">
   <style>
     text { font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; fill: #c9d1d9; white-space: pre; }
@@ -179,9 +141,8 @@ function render(u, cal) {
   </style>
   <defs>
     <clipPath id="s1"><rect x="0" y="0" height="${height}" width="200"><animate attributeName="width" from="200" to="520" begin="0.2s" dur="0.6s" fill="freeze"/></rect></clipPath>
-    <clipPath id="s2"><rect x="0" y="0" height="${height}" width="200"><animate attributeName="width" from="200" to="400" begin="1.8s" dur="0.5s" fill="freeze"/></rect></clipPath>
-    <clipPath id="s3"><rect x="0" y="0" height="${height}" width="200"><animate attributeName="width" from="200" to="380" begin="3.9s" dur="0.5s" fill="freeze"/></rect></clipPath>
-    <clipPath id="bar"><rect x="22" y="${barY}" height="10" width="0" rx="5"><animate attributeName="width" from="0" to="${barW}" begin="4.5s" dur="0.8s" fill="freeze"/></rect></clipPath>
+    <clipPath id="s3"><rect x="0" y="0" height="${height}" width="200"><animate attributeName="width" from="200" to="380" begin="1.8s" dur="0.5s" fill="freeze"/></rect></clipPath>
+    <clipPath id="bar"><rect x="22" y="${barY}" height="10" width="0" rx="5"><animate attributeName="width" from="0" to="${barW}" begin="2.4s" dur="0.8s" fill="freeze"/></rect></clipPath>
   </defs>
   <rect width="860" height="${height}" rx="12" fill="#010409" stroke="#30363d"/>
   <path d="M1 36 V13 a12 12 0 0 1 12 -12 H847 a12 12 0 0 1 12 12 V36 Z" fill="#161b22"/>
@@ -196,17 +157,12 @@ function render(u, cal) {
   ${row(146, "streak", `<tspan class="u">${current}d</tspan> <tspan class="m">now ·</tspan> <tspan class="v">${best}d</tspan> <tspan class="m">best</tspan>`, full ? "issues" : "daily avg", `<tspan class="o">${full ? n(c.totalIssueContributions) : (total / Math.max(active.length, 1)).toFixed(1)}</tspan>${full ? "" : ` <tspan class="m">per active day</tspan>`}`, 1.2)}
   ${row(170, "repos", `<tspan class="p">${n(u.repositories.totalCount)}</tspan> <tspan class="m">·</tspan> <tspan class="o">★ ${n(stars)}</tspan>`, "on github", `<tspan class="v">since ${since}</tspan> <tspan class="m">·</tspan> ${n(u.followers.totalCount)} followers`, 1.35)}
 
-  <g opacity="0">${show(1.6)}<text x="22" y="206" clip-path="url(#s2)">${prompt("gh heatmap --weeks 53")}</text></g>
-  <g opacity="0">${show(2.4)}${labels}</g>
-  ${grid}
-  <g opacity="0">${show(3.8)}${legend}</g>
-
-  <g opacity="0">${show(3.7)}<text x="22" y="406" clip-path="url(#s3)">${prompt("gh langs --top 5")}</text></g>
+  <g opacity="0">${show(1.6)}<text x="22" y="206" clip-path="url(#s3)">${prompt("gh langs --top 5")}</text></g>
   <rect x="22" y="${barY}" width="${barW}" height="10" rx="5" fill="#161b22"/>
   <g clip-path="url(#bar)">${bar}</g>
-  <g opacity="0">${show(5.2)}${legendLangs}</g>
+  <g opacity="0">${show(3.1)}${legendLangs}</g>
 
-  <text x="22" y="${height - 22}" opacity="0">${prompt("")}<tspan>█<animate attributeName="opacity" values="1;0;1" dur="1s" calcMode="discrete" repeatCount="indefinite"/></tspan>${show(5.5)}</text>
+  <text x="22" y="${height - 22}" opacity="0">${prompt("")}<tspan>█<animate attributeName="opacity" values="1;0;1" dur="1s" calcMode="discrete" repeatCount="indefinite"/></tspan>${show(3.4)}</text>
 </svg>
 `;
 }
